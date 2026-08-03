@@ -208,6 +208,12 @@
     color:#fff; border-radius:var(--radius); padding:28px 24px; box-shadow:var(--shadow);
     text-align:center;
   }
+  .shared-banner{
+    background:var(--primary-tint); color:var(--primary-dark); font-size:12.5px; font-weight:700;
+    padding:10px 14px; border-radius:12px; margin-bottom:14px; display:flex; align-items:center;
+    justify-content:space-between; gap:8px; flex-wrap:wrap;
+  }
+  .shared-banner .link-btn{font-size:12.5px; font-weight:700; padding:0;}
   .type-icon{font-size:44px;}
   .type-eyebrow{font-size:12.5px; opacity:.85; letter-spacing:.08em;}
   .type-code{
@@ -393,6 +399,10 @@
 
   <!-- 3. Result -->
   <section class="screen" id="screen-result">
+    <div class="shared-banner" id="sharedBanner" style="display:none;">
+      🔗 これは共有されたリンクで表示している診断結果です
+      <button type="button" id="tryMyOwnBtn" class="link-btn" style="color:inherit;">自分でも診断してみる →</button>
+    </div>
     <div class="type-card">
       <div class="type-icon" id="resultIcon">🚀</div>
       <div class="type-eyebrow">あなたのタイプは</div>
@@ -420,6 +430,7 @@
     <div class="result-actions">
       <button class="btn btn-primary btn-block" id="toWorksheetBtn">深掘りワークシートへ進む →</button>
       <button class="btn btn-ghost btn-block" id="shareXBtn">結果をXでシェアする</button>
+      <button class="btn btn-ghost btn-block" id="shareLinkBtn">共有リンクをコピーする</button>
       <button class="btn btn-ghost btn-block" id="retakeBtn">もう一度診断する</button>
     </div>
 
@@ -1127,7 +1138,80 @@
   }
 
   /* =========================================================
-     10. イベント登録
+     10.5 結果の共有リンク（サーバー不要・URLに結果を埋め込む方式）
+     ※ 個人情報（名前・メール等）は一切含まない。タイプコードと
+       軸の割合、希望条件だけをURLに載せているのでDBは不要。
+  ========================================================= */
+  var SHARE_AXIS_PARAM = { axis1:"is", axis2:"le", axis3:"pa", axis4:"rq" };
+
+  function buildShareUrl(){
+    var params = new URLSearchParams();
+    params.set("type", state.resultCode);
+    AXES.forEach(function(ax){
+      var c = state.axisCounts[ax.key] || {A:1,B:1};
+      var total = c.A + c.B;
+      var pct = total ? Math.round((c.A/total)*100) : 50;
+      params.set(SHARE_AXIS_PARAM[ax.key], pct);
+    });
+    if(state.prefs.transfer){ params.set("tr", state.prefs.transfer); }
+    if(state.prefs.income){ params.set("in", state.prefs.income); }
+    if(state.prefs.pace){ params.set("pc", state.prefs.pace); }
+    var base = window.location.href.split("#")[0];
+    return base + "#" + params.toString();
+  }
+
+  function applySharedResultFromHash(){
+    if(!window.location.hash || window.location.hash.length < 2) return false;
+    var params = new URLSearchParams(window.location.hash.slice(1));
+    var code = params.get("type");
+    if(!code || !TYPES[code]) return false;
+
+    var counts = {};
+    AXES.forEach(function(ax){
+      var pctA = parseInt(params.get(SHARE_AXIS_PARAM[ax.key]), 10);
+      if(isNaN(pctA)) pctA = 50;
+      pctA = Math.max(0, Math.min(100, pctA));
+      counts[ax.key] = { A: pctA, B: 100 - pctA };
+    });
+
+    state.resultCode = code;
+    state.axisCounts = counts;
+    state.prefs.transfer = params.get("tr") || null;
+    state.prefs.income = params.get("in") || null;
+    state.prefs.pace = params.get("pc") || null;
+
+    renderResult();
+    document.getElementById("sharedBanner").style.display = "flex";
+    showScreen("screen-result");
+    return true;
+  }
+
+  function copyToClipboard(text, successMsg){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        showToast(successMsg);
+      }).catch(function(){
+        fallbackCopy(text, successMsg);
+      });
+    } else {
+      fallbackCopy(text, successMsg);
+    }
+  }
+
+  function fallbackCopy(text, successMsg){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); showToast(successMsg || "コピーしました"); }
+    catch(e){ showToast("コピーできませんでした"); }
+    document.body.removeChild(ta);
+  }
+
+  /* =========================================================
+     11. イベント登録
   ========================================================= */
   document.getElementById("startBtn").addEventListener("click", startQuiz);
 
@@ -1135,15 +1219,30 @@
     showScreen("screen-worksheet");
   });
 
-  document.getElementById("retakeBtn").addEventListener("click", startQuiz);
+  document.getElementById("retakeBtn").addEventListener("click", function(){
+    document.getElementById("sharedBanner").style.display = "none";
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+    startQuiz();
+  });
+
+  document.getElementById("tryMyOwnBtn").addEventListener("click", function(){
+    document.getElementById("sharedBanner").style.display = "none";
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+    startQuiz();
+  });
 
   document.getElementById("shareXBtn").addEventListener("click", function(){
     var type = TYPES[state.resultCode];
     if(!type) return;
     var text = "私の自己分析タイプは「" + state.resultCode + " " + type.name + "」でした！\n50問でわかる16タイプ診断 #自己分析 #就活";
-    var url = window.location.href;
-    var shareUrl = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(url);
-    window.open(shareUrl, "_blank", "noopener,noreferrer");
+    var shareUrl = buildShareUrl();
+    var intentUrl = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(shareUrl);
+    window.open(intentUrl, "_blank", "noopener,noreferrer");
+  });
+
+  document.getElementById("shareLinkBtn").addEventListener("click", function(){
+    if(!state.resultCode){ return; }
+    copyToClipboard(buildShareUrl(), "共有リンクをコピーしました");
   });
 
   document.getElementById("backToResultBtn").addEventListener("click", function(){
@@ -1167,28 +1266,11 @@
   document.getElementById("copyBtn").addEventListener("click", function(){
     var text = document.getElementById("prOutputText").textContent;
     if(!text){ return; }
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(function(){
-        showToast("コピーしました");
-      }).catch(function(){
-        fallbackCopy(text);
-      });
-    } else {
-      fallbackCopy(text);
-    }
+    copyToClipboard(text, "コピーしました");
   });
 
-  function fallbackCopy(text){
-    var ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand("copy"); showToast("コピーしました"); }
-    catch(e){ showToast("コピーできませんでした"); }
-    document.body.removeChild(ta);
-  }
+  // ページ読み込み時、共有リンク（#type=...）があればその結果を復元表示する
+  applySharedResultFromHash();
 
 })();
 </script>
@@ -1197,19 +1279,200 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <title>プライバシーポリシー</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>プライバシーポリシー｜自己分析コンパス</title>
+<meta name="description" content="自己分析コンパスのプライバシーポリシー。アクセス解析・広告配信・免責事項について記載しています。">
+<meta name="robots" content="noindex,follow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F7FB;
+    --surface:#FFFFFF;
+    --ink:#21254A;
+    --ink-soft:#5B5F82;
+    --primary:#4C5FD9;
+    --primary-dark:#3646B0;
+    --primary-tint:#EEF0FD;
+    --accent:#FF8A5B;
+    --accent-tint:#FFEDE3;
+    --mint:#2FBF8F;
+    --mint-tint:#E5F8F1;
+    --border:#E3E5F1;
+    --shadow: 0 10px 28px rgba(33,37,74,0.08);
+    --radius: 20px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Noto Sans JP", sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    line-height:1.8;
+  }
+  h1,h2,.display{
+    font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif;
+    font-weight:700;
+    color:var(--ink);
+    margin:0;
+  }
+  a{color:var(--primary); text-decoration:underline;}
+  a:hover{color:var(--primary-dark);}
+
+  .app{
+    max-width:560px;
+    margin:0 auto;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    padding:0 20px 48px;
+  }
+
+  /* ---------- Top bar ---------- */
+  .top-bar{
+    padding:20px 0 8px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .back-link{
+    font-size:13.5px;
+    color:var(--ink-soft);
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+  }
+  .back-link:hover{color:var(--primary);}
+  .wordmark{
+    font-family:"Zen Maru Gothic",sans-serif;
+    font-size:13px;
+    font-weight:700;
+    color:var(--primary);
+    background:var(--primary-tint);
+    padding:5px 12px;
+    border-radius:999px;
+  }
+
+  /* ---------- Header ---------- */
+  .page-header{
+    padding:22px 0 8px;
+  }
+  .page-eyebrow{
+    font-size:13px; letter-spacing:.08em; color:var(--primary);
+    background:var(--primary-tint); padding:6px 14px; border-radius:999px; font-weight:700;
+    display:inline-block;
+  }
+  .page-title{
+    font-size:28px;
+    line-height:1.5;
+    margin-top:14px;
+  }
+  .page-updated{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin-top:10px;
+  }
+  .page-lead{
+    font-size:14.5px;
+    color:var(--ink-soft);
+    margin-top:16px;
+  }
+
+  /* ---------- Section cards ---------- */
+  .policy-section{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:22px 22px 24px;
+    margin-top:20px;
+  }
+  .section-title{
+    font-size:16px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:12px;
+  }
+  .section-title .dot{
+    width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none;
+  }
+  .policy-section p{
+    font-size:14px;
+    color:var(--ink);
+    margin:0 0 10px;
+  }
+  .policy-section p:last-child{margin-bottom:0;}
+  .policy-section ul{
+    margin:0 0 10px;
+    padding-left:20px;
+  }
+  .policy-section li{
+    font-size:14px;
+    color:var(--ink);
+    margin-bottom:6px;
+  }
+  .note-chip{
+    display:inline-block;
+    font-size:11.5px;
+    font-weight:700;
+    color:#1C8F68;
+    background:var(--mint-tint);
+    padding:4px 10px;
+    border-radius:999px;
+    margin-bottom:10px;
+  }
+
+  /* ---------- Footer ---------- */
+  footer.appfoot{
+    text-align:center;
+    padding:32px 0 12px;
+    font-size:11.5px;
+    color:#A9ACC9;
+  }
+  footer.appfoot a{
+    color:#A9ACC9;
+    text-decoration:underline;
+  }
+</style>
 </head>
 <body>
-  <h1>プライバシーポリシー</h1>
-  
-  <h2>アクセス解析ツールについて</h2>
-  <p>当サイトでは、Googleによるアクセス解析ツール「Googleアナリティクス」を使用しています。このGoogleアナリティクスはデータの収集のためにCookieを使用しています。このデータは匿名で収集されており、個人を特定するものではありません。</p>
+<div class="app">
 
-  <h2>広告の配信について</h2>
-  <p>当サイトでは、第三者配信の広告サービス（Google アドセンス等）を利用する場合があります。広告配信事業者は、ユーザーの興味に応じた広告を表示するためにCookieを使用することがあります。</p>
+  <div class="top-bar">
+    <a class="back-link" href="index.html">← トップに戻る</a>
+    <span class="wordmark">自己分析コンパス</span>
+  </div>
 
-  <h2>免責事項</h2>
-  <p>当サイトからのリンクやバナー等によって移動したサイトで提供される情報、サービス等について一切の責任を負いません。</p>
+  <header class="page-header">
+    <span class="page-eyebrow">Privacy Policy</span>
+    <h1 class="page-title">プライバシーポリシー</h1>
+    <p class="page-updated">最終更新日：20XX年XX月XX日</p>
+    <p class="page-lead">自己分析コンパス（以下「本サービス」）における、個人情報の取り扱いについて以下のとおり定めます。</p>
+  </header>
+
+  <section class="policy-section">
+    <div class="section-title"><span class="dot"></span>アクセス解析ツールについて</div>
+    <p>当サイトでは、Googleによるアクセス解析ツール「Googleアナリティクス」を使用しています。このGoogleアナリティクスはデータの収集のためにCookieを使用しています。このデータは匿名で収集されており、個人を特定するものではありません。</p>
+  </section>
+
+  <section class="policy-section">
+    <div class="section-title"><span class="dot"></span>広告の配信について</div>
+    <p>当サイトでは、第三者配信の広告サービス（Google アドセンス等）を利用する場合があります。広告配信事業者は、ユーザーの興味に応じた広告を表示するためにCookieを使用することがあります。</p>
+  </section>
+
+  <section class="policy-section">
+    <div class="section-title"><span class="dot"></span>免責事項</div>
+    <p>当サイトからのリンクやバナー等によって移動したサイトで提供される情報、サービス等について一切の責任を負いません。</p>
+  </section>
+
+  <footer class="appfoot">
+    自己分析コンパス — <a href="index.html">トップページに戻る</a>
+  </footer>
+</div>
 </body>
 </html>
