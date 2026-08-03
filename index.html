@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自己分析コンパス｜50問でわかる16タイプ診断【就活生向け】</title>
+<meta name="description" content="就活生向けの自己分析診断ツール。50の質問に答えるだけで、4つの軸からあなたの性格タイプ・強み・おすすめ職種がわかります。STAR法に沿った自己PR文の自動生成機能つき。">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="自己分析コンパス｜50問でわかる16タイプ診断">
+<meta property="og:description" content="就活生向けの自己分析診断。50問に答えるだけでタイプ・強み・おすすめ職種がわかり、STAR法の自己PR文も自動生成できます。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="自己分析コンパス｜50問でわかる16タイプ診断">
+<meta name="twitter:description" content="就活生向けの自己分析診断。50問に答えるだけでタイプ・強み・おすすめ職種がわかり、STAR法の自己PR文も自動生成できます。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F7FB;
+    --surface:#FFFFFF;
+    --ink:#21254A;
+    --ink-soft:#5B5F82;
+    --primary:#4C5FD9;
+    --primary-dark:#3646B0;
+    --primary-tint:#EEF0FD;
+    --accent:#FF8A5B;
+    --accent-tint:#FFEDE3;
+    --mint:#2FBF8F;
+    --mint-tint:#E5F8F1;
+    --border:#E3E5F1;
+    --shadow: 0 10px 28px rgba(33,37,74,0.08);
+    --radius: 20px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Noto Sans JP", sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    line-height:1.7;
+  }
+  h1,h2,h3,.display{
+    font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif;
+    font-weight:700;
+    color:var(--ink);
+    margin:0;
+  }
+  .app{
+    max-width:560px;
+    margin:0 auto;
+    min-height:100vh;
+    background:var(--bg);
+    display:flex;
+    flex-direction:column;
+    position:relative;
+  }
+  button{font-family:inherit;}
+  a{color:inherit;}
+
+  /* ---------- Header / Progress ---------- */
+  .app-header{
+    position:sticky;
+    top:0;
+    z-index:20;
+    background:rgba(246,247,251,0.92);
+    backdrop-filter:blur(6px);
+    padding:14px 20px 10px;
+    border-bottom:1px solid var(--border);
+    display:none;
+  }
+  .app-header.is-visible{display:block;}
+  .progress-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .compass{
+    width:34px;height:34px;flex:none;
+  }
+  .compass .needle{
+    transform-origin:50% 50%;
+    transition:transform .5s cubic-bezier(.22,.9,.3,1.2);
+  }
+  @media (prefers-reduced-motion: reduce){
+    .compass .needle{transition:none;}
+  }
+  .progress-track{
+    flex:1;
+    height:10px;
+    background:var(--border);
+    border-radius:999px;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,var(--primary),var(--accent));
+    border-radius:999px;
+    transition:width .5s cubic-bezier(.22,.9,.3,1.2);
+  }
+  @media (prefers-reduced-motion: reduce){
+    .progress-fill{transition:none;}
+  }
+  .progress-label{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin-top:6px;
+    text-align:right;
+  }
+
+  /* ---------- Screens ---------- */
+  .screen{
+    display:none;
+    flex:1;
+    flex-direction:column;
+    padding:28px 20px 48px;
+    animation:fadeIn .4s ease;
+  }
+  .screen.is-active{display:flex;}
+  @keyframes fadeIn{
+    from{opacity:0; transform:translateY(6px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .screen{animation:none;}
+  }
+
+  /* ---------- Intro ---------- */
+  #screen-intro{align-items:center; text-align:center; justify-content:center; gap:22px; padding-top:10vh;}
+  .intro-compass{width:120px;height:120px;}
+  .intro-eyebrow{
+    font-size:13px; letter-spacing:.08em; color:var(--primary);
+    background:var(--primary-tint); padding:6px 14px; border-radius:999px; font-weight:700;
+  }
+  .intro-title{font-size:29px; line-height:1.45;}
+  .intro-title span{color:var(--accent);}
+  .intro-desc{color:var(--ink-soft); font-size:15px; max-width:400px;}
+  .intro-axes{
+    display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%; max-width:360px; margin-top:6px;
+  }
+  .intro-axis-chip{
+    background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:9px 6px; font-size:11.5px; color:var(--ink-soft);
+  }
+  .intro-axis-chip b{color:var(--primary); display:block; font-size:13px; margin-bottom:2px;}
+  .intro-meta{
+    display:flex; gap:18px; font-size:13px; color:var(--ink-soft); margin-top:4px;
+  }
+  .intro-meta b{color:var(--ink); font-weight:700;}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:16px 26px; border-radius:999px; border:none; cursor:pointer;
+    font-size:16px; font-weight:700; font-family:"Zen Maru Gothic",sans-serif;
+    transition:transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn-primary{
+    background:linear-gradient(120deg,var(--accent),#FF6B4A);
+    color:#fff;
+    box-shadow:0 10px 22px rgba(255,138,91,0.35);
+  }
+  .btn-primary:hover{box-shadow:0 14px 26px rgba(255,138,91,0.42);}
+  .btn-ghost{
+    background:transparent; color:var(--primary); border:1.5px solid var(--border);
+  }
+  .btn-ghost:hover{border-color:var(--primary);}
+  .btn-block{width:100%;}
+  .btn:disabled{opacity:.4; cursor:not-allowed;}
+  .btn:focus-visible, a:focus-visible, .choice-btn:focus-visible, input:focus-visible, textarea:focus-visible{
+    outline:3px solid var(--primary); outline-offset:2px;
+  }
+
+  /* ---------- Quiz ---------- */
+  #screen-quiz{justify-content:center; gap:20px;}
+  .q-card{
+    background:var(--surface); border-radius:var(--radius); padding:26px 22px;
+    box-shadow:var(--shadow); border:1px solid var(--border);
+  }
+  .q-eyebrow{font-size:12.5px; color:var(--primary); font-weight:700; letter-spacing:.04em;}
+  .q-text{font-size:19px; font-weight:700; margin-top:8px; font-family:"Zen Maru Gothic",sans-serif; line-height:1.6;}
+  .choice-list{display:flex; flex-direction:column; gap:12px; margin-top:8px;}
+  .choice-btn{
+    text-align:left; background:var(--surface); border:1.5px solid var(--border);
+    border-radius:14px; padding:15px 16px; font-size:14.5px; color:var(--ink);
+    cursor:pointer; display:flex; align-items:center; gap:12px;
+    transition:border-color .15s ease, background .15s ease, transform .1s ease;
+  }
+  .choice-btn:hover{border-color:var(--primary); background:var(--primary-tint);}
+  .choice-btn:active{transform:scale(.99);}
+  .choice-mark{
+    flex:none; width:24px;height:24px;border-radius:50%;
+    border:1.5px solid var(--border); display:flex; align-items:center; justify-content:center;
+    font-size:12px; color:transparent; font-weight:700;
+  }
+  .quiz-nav{display:flex; justify-content:space-between; align-items:center;}
+  .quiz-nav .link-btn{
+    background:none; border:none; color:var(--ink-soft); font-size:13.5px; cursor:pointer;
+    text-decoration:underline; padding:6px;
+  }
+
+  /* ---------- Result ---------- */
+  .type-card{
+    background:linear-gradient(135deg,var(--primary),#6C7AF0);
+    color:#fff; border-radius:var(--radius); padding:28px 24px; box-shadow:var(--shadow);
+    text-align:center;
+  }
+  .type-icon{font-size:44px;}
+  .type-eyebrow{font-size:12.5px; opacity:.85; letter-spacing:.08em;}
+  .type-code{
+    display:inline-block; margin-top:8px; font-family:"Zen Maru Gothic",sans-serif;
+    font-size:13px; letter-spacing:.12em; background:rgba(255,255,255,0.18);
+    padding:4px 12px; border-radius:999px; font-weight:700;
+  }
+  .type-name{font-size:26px; margin-top:8px;}
+  .type-desc{font-size:14px; opacity:.95; margin-top:10px; line-height:1.75;}
+
+  .section-block{margin-top:26px;}
+  .section-title{
+    font-size:15px; display:flex; align-items:center; gap:8px; margin-bottom:12px;
+  }
+  .section-title .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);}
+
+  .axis-block{margin-bottom:20px;}
+  .axis-heading{display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:8px;}
+  .axis-pole{color:var(--ink-soft);}
+  .axis-pole.is-winner{color:var(--primary); font-weight:700;}
+  .axis-track{position:relative; height:10px; background:var(--border); border-radius:999px;}
+  .axis-marker{
+    position:absolute; top:50%; width:16px;height:16px;border-radius:50%;
+    background:var(--accent); border:3px solid #fff; box-shadow:0 2px 6px rgba(33,37,74,0.2);
+    transform:translate(-50%,-50%); transition:left .5s cubic-bezier(.22,.9,.3,1.2);
+  }
+  .axis-pct{display:flex; justify-content:space-between; font-size:11px; color:var(--ink-soft); margin-top:5px;}
+
+  .tag-list{display:flex; flex-wrap:wrap; gap:8px;}
+  .tag{
+    background:var(--mint-tint); color:#1C8F68; font-size:13px; font-weight:700;
+    padding:8px 14px; border-radius:999px;
+  }
+  .job-list{display:flex; flex-direction:column; gap:10px;}
+  .job-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px;
+    padding:14px 16px; font-size:14px; display:flex; flex-direction:column; gap:8px;
+  }
+  .job-card-head{display:flex; align-items:center; gap:10px;}
+  .job-card .job-idx{
+    flex:none; width:26px; height:26px; border-radius:50%; background:var(--accent-tint);
+    color:var(--accent); font-weight:700; font-size:12px; display:flex; align-items:center; justify-content:center;
+  }
+  .job-match-tags{display:flex; flex-wrap:wrap; gap:6px; margin-left:36px;}
+  .job-match-tag{
+    font-size:11px; background:var(--mint-tint); color:#1C8F68; padding:3px 9px;
+    border-radius:999px; font-weight:700;
+  }
+  .job-note{font-size:12px; color:var(--ink-soft); margin-top:2px;}
+
+  /* ---------- Preferences screen (希望条件) ---------- */
+  .pref-block{margin-top:26px;}
+  .pref-question{font-size:14.5px; font-weight:700; margin-bottom:10px;}
+  .pref-options{display:flex; flex-direction:column; gap:10px;}
+  .pref-btn{
+    text-align:left; background:var(--surface); border:1.5px solid var(--border);
+    border-radius:14px; padding:14px 16px; font-size:13.5px; color:var(--ink);
+    cursor:pointer; transition:border-color .15s ease, background .15s ease;
+  }
+  .pref-btn:hover{border-color:var(--primary);}
+  .pref-btn.is-selected{
+    border-color:var(--primary); background:var(--primary-tint); color:var(--primary-dark); font-weight:700;
+  }
+
+  /* ---------- Char meter (自己PR文字数目安) ---------- */
+  .char-meter{
+    font-size:12.5px; margin-top:14px; padding:10px 14px; border-radius:12px;
+    background:#F2F3FA; color:var(--ink-soft); text-align:center; font-weight:700;
+    transition:background .2s ease, color .2s ease;
+  }
+  .char-meter.is-ok{background:var(--mint-tint); color:#1C8F68;}
+  .char-meter.is-warn{background:var(--accent-tint); color:#C1502B;}
+  #prCharCount.is-ok{color:#1C8F68;}
+  #prCharCount.is-warn{color:#C1502B;}
+
+  .result-actions{display:flex; flex-direction:column; gap:10px; margin-top:30px;}
+
+  /* ---------- Ad banner slots ---------- */
+  .ad-slot{
+    margin-top:30px; border:1.5px dashed #C7CAE6; border-radius:16px;
+    background:#FBFBFE; padding:18px; text-align:center; color:#9498BC; font-size:12.5px;
+  }
+  .ad-slot .ad-label{
+    font-size:11px; letter-spacing:.06em; color:#B0B3D2; margin-bottom:6px; font-weight:700;
+  }
+  .ad-slot .ad-placeholder{
+    min-height:90px; display:flex; align-items:center; justify-content:center;
+    border-radius:10px; background:#F2F3FA;
+  }
+
+  /* ---------- Worksheet ---------- */
+  .field{margin-bottom:20px;}
+  .field label{
+    display:block; font-size:13.5px; font-weight:700; margin-bottom:6px; color:var(--ink);
+  }
+  .field .field-hint{font-size:12px; color:var(--ink-soft); font-weight:400; margin-bottom:8px;}
+  .field textarea, .field input[type=text]{
+    width:100%; border:1.5px solid var(--border); border-radius:12px; padding:12px 14px;
+    font-size:14.5px; font-family:inherit; color:var(--ink); background:var(--surface); resize:vertical;
+  }
+  .field textarea{min-height:88px;}
+  .star-badge{
+    display:inline-block; font-size:11px; font-weight:700; color:#fff;
+    background:var(--primary); padding:3px 10px; border-radius:999px; margin-right:8px;
+  }
+
+  /* ---------- PR output ---------- */
+  .pr-output-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:22px; box-shadow:var(--shadow);
+  }
+  .pr-output-text{
+    font-size:14.5px; white-space:pre-wrap; line-height:1.9;
+  }
+  .pr-meta{display:flex; justify-content:space-between; font-size:12px; color:var(--ink-soft); margin-top:14px;}
+  .toast{
+    position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px);
+    background:var(--ink); color:#fff; padding:10px 18px; border-radius:999px; font-size:13px;
+    opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease; z-index:50;
+  }
+  .toast.is-visible{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  footer.appfoot{
+    text-align:center; padding:18px; font-size:11.5px; color:#A9ACC9;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header / Progress (visible only during quiz) -->
+  <header class="app-header" id="appHeader">
+    <div class="progress-row">
+      <svg class="compass" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="18" fill="var(--primary-tint)" stroke="var(--primary)" stroke-width="1.5"/>
+        <g class="needle" id="compassNeedle">
+          <polygon points="20,7 23,20 20,20" fill="var(--accent)"/>
+          <polygon points="20,33 17,20 20,20" fill="var(--primary)"/>
+        </g>
+        <circle cx="20" cy="20" r="2.4" fill="#fff" stroke="var(--ink)" stroke-width="1"/>
+      </svg>
+      <div style="flex:1;">
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-label" id="progressLabel">0 / 50</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1. Intro -->
+  <section class="screen is-active" id="screen-intro">
+    <svg class="intro-compass" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="54" fill="var(--primary-tint)" stroke="var(--primary)" stroke-width="2"/>
+      <circle cx="60" cy="60" r="54" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 10"/>
+      <polygon points="60,20 68,60 60,60" fill="var(--accent)"/>
+      <polygon points="60,100 52,60 60,60" fill="var(--primary)"/>
+      <circle cx="60" cy="60" r="6" fill="#fff" stroke="var(--ink)" stroke-width="2"/>
+    </svg>
+    <div class="intro-eyebrow">自己分析コンパス</div>
+    <h1 class="intro-title">4つの軸で見つかる、<br><span>あなただけの16タイプ</span></h1>
+    <p class="intro-desc">50の質問に直感で答えるだけで、4つの軸からあなたのタイプ・強み・おすすめ職種がわかります。診断のあとは、STAR法に沿った自己PR文まで自動で作成できます。</p>
+    <div class="intro-axes">
+      <div class="intro-axis-chip"><b>I / S</b>エネルギーの向き</div>
+      <div class="intro-axis-chip"><b>L / E</b>考え方</div>
+      <div class="intro-axis-chip"><b>P / A</b>仕事の進め方</div>
+      <div class="intro-axis-chip"><b>R / Q</b>目標へのアプローチ</div>
+    </div>
+    <div class="intro-meta"><span><b>50問</b> の質問</span><span>所要時間 <b>約5分</b></span></div>
+    <button class="btn btn-primary" id="startBtn">診断をはじめる →</button>
+  </section>
+
+  <!-- 2. Quiz -->
+  <section class="screen" id="screen-quiz">
+    <div class="q-card">
+      <div class="q-eyebrow" id="qCategory">カテゴリー</div>
+      <div class="q-text" id="qText">質問文がここに入ります</div>
+      <div class="choice-list" id="choiceList"></div>
+    </div>
+    <div class="quiz-nav">
+      <button class="link-btn" id="backBtn">← 前の質問に戻る</button>
+      <span></span>
+    </div>
+  </section>
+
+  <!-- 3. Result -->
+  <section class="screen" id="screen-result">
+    <div class="type-card">
+      <div class="type-icon" id="resultIcon">🚀</div>
+      <div class="type-eyebrow">あなたのタイプは</div>
+      <div class="type-code" id="resultCode">ILPR</div>
+      <h2 class="type-name" id="resultName">戦略リーダー</h2>
+      <p class="type-desc" id="resultDesc">説明文がここに入ります。</p>
+    </div>
+
+    <div class="section-block">
+      <div class="section-title"><span class="dot"></span>4軸診断結果</div>
+      <div id="axisBars"></div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-title"><span class="dot"></span>あなたの強み</div>
+      <div class="tag-list" id="strengthTags"></div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-title"><span class="dot"></span>おすすめの職種</div>
+      <div class="job-list" id="jobList"></div>
+      <div class="job-note" id="jobNote"></div>
+    </div>
+
+    <div class="result-actions">
+      <button class="btn btn-primary btn-block" id="toWorksheetBtn">深掘りワークシートへ進む →</button>
+      <button class="btn btn-ghost btn-block" id="shareXBtn">結果をXでシェアする</button>
+      <button class="btn btn-ghost btn-block" id="retakeBtn">もう一度診断する</button>
+    </div>
+
+    <!-- 広告バナー枠：診断結果ページの最後 -->
+    <div class="ad-slot" aria-label="広告枠">
+      <div class="ad-label">SPONSORED</div>
+      <div class="ad-placeholder" id="adSlotResult" data-ad-slot="result-bottom">
+        ここにアフィリエイト広告バナーが表示されます（例: 300×250）
+      </div>
+    </div>
+  </section>
+
+  <!-- 3.5 Preferences (タイプ診断には影響しない、おすすめ職種の並び替え専用) -->
+  <section class="screen" id="screen-preferences">
+    <h2 style="font-size:22px;">最後に、働き方の希望を教えてください</h2>
+    <p style="color:var(--ink-soft); font-size:13.5px; margin-top:6px;">この3つの回答はタイプ診断には影響しません。おすすめ職種の並び替えにのみ使用します。</p>
+
+    <div class="pref-block">
+      <div class="pref-question">全国転勤について、どう思いますか？</div>
+      <div class="pref-options" data-pref="transfer">
+        <button class="pref-btn" type="button" data-value="ok">転勤があってもキャリアの幅を広げたい</button>
+        <button class="pref-btn" type="button" data-value="avoid">できれば転勤は避け、勤務地を限定したい</button>
+      </div>
+    </div>
+
+    <div class="pref-block">
+      <div class="pref-question">30代でイメージする年収は？</div>
+      <div class="pref-options" data-pref="income">
+        <button class="pref-btn" type="button" data-value="stable">600万円未満でも安定重視でいい</button>
+        <button class="pref-btn" type="button" data-value="mid">600〜800万円くらいを目指したい</button>
+        <button class="pref-btn" type="button" data-value="high">800万円以上、高収入を目指したい</button>
+      </div>
+    </div>
+
+    <div class="pref-block">
+      <div class="pref-question">働き方のスタイルは？</div>
+      <div class="pref-options" data-pref="pace">
+        <button class="pref-btn" type="button" data-value="intense">激務でも成果を出してガンガン働きたい</button>
+        <button class="pref-btn" type="button" data-value="balanced">ワークライフバランスを大事にしたい（ホワイト志向）</button>
+      </div>
+    </div>
+
+    <div class="result-actions">
+      <button class="btn btn-primary btn-block" id="toResultBtn">診断結果を見る →</button>
+    </div>
+  </section>
+
+  <!-- 4. Worksheet -->
+  <section class="screen" id="screen-worksheet">
+    <h2 style="font-size:22px;">深掘りワークシート</h2>
+    <p style="color:var(--ink-soft); font-size:13.5px; margin-top:6px;">エピソードを1つ思い出しながら、STAR法（状況・課題・行動・結果）で入力してください。入力内容をもとに自己PR文を自動生成します。</p>
+
+    <div class="field" style="margin-top:22px;">
+      <label>アピールしたい強み</label>
+      <div class="field-hint">診断結果から自動入力されています。変更もできます。</div>
+      <input type="text" id="inputStrength">
+    </div>
+
+    <div class="field">
+      <label>アピール先の職種・業界（任意）</label>
+      <input type="text" id="inputJob" placeholder="例：法人営業、Webエンジニア など">
+    </div>
+
+    <div class="field">
+      <label><span class="star-badge">S</span>Situation（状況）</label>
+      <div class="field-hint">いつ・どこで・どんな状況だったか</div>
+      <textarea id="inputS" placeholder="例：大学のゼミで、10人チームの学園祭出展企画を担当していた"></textarea>
+    </div>
+
+    <div class="field">
+      <label><span class="star-badge">T</span>Task（課題・目標）</label>
+      <div class="field-hint">直面していた課題や、達成したかった目標</div>
+      <textarea id="inputT" placeholder="例：準備期間が短く、メンバーの意見もまとまらず企画が停滞していた"></textarea>
+    </div>
+
+    <div class="field">
+      <label><span class="star-badge">A</span>Action（行動）</label>
+      <div class="field-hint">課題に対して自分がとった具体的な行動</div>
+      <textarea id="inputA" placeholder="例：一人ひとりに意見を聞く機会を設け、優先順位を整理して役割分担を提案した"></textarea>
+    </div>
+
+    <div class="field">
+      <label><span class="star-badge">R</span>Result（結果）</label>
+      <div class="field-hint">行動の結果、どうなったか（数字があれば具体的に）</div>
+      <textarea id="inputR" placeholder="例：来場者数が前年比120%となり、チームからも進行がスムーズだったと評価された"></textarea>
+    </div>
+
+    <div class="char-meter" id="charMeter">現在の想定文字数：約0字（目標 370〜400字）</div>
+
+    <div class="result-actions">
+      <button class="btn btn-primary btn-block" id="generateBtn">自己PR文を生成する →</button>
+      <button class="btn btn-ghost btn-block" id="backToResultBtn">診断結果に戻る</button>
+    </div>
+  </section>
+
+  <!-- 5. PR Output -->
+  <section class="screen" id="screen-pr">
+    <h2 style="font-size:22px;">自己PR文が完成しました</h2>
+    <p style="color:var(--ink-soft); font-size:13.5px; margin-top:6px;">そのまま使えますが、エントリーシートの文字数に合わせて調整してください。</p>
+
+    <div class="pr-output-card" style="margin-top:20px;">
+      <div class="pr-output-text" id="prOutputText"></div>
+      <div class="pr-meta">
+        <span id="prCharCount">0文字</span>
+        <span id="copyState"></span>
+      </div>
+    </div>
+
+    <div class="result-actions">
+      <button class="btn btn-primary btn-block" id="copyBtn">文章をコピーする</button>
+      <button class="btn btn-ghost btn-block" id="regenerateBtn">別の言い回しで作り直す</button>
+      <button class="btn btn-ghost btn-block" id="backToWorksheetBtn">ワークシートを編集する</button>
+    </div>
+
+    <!-- 広告バナー枠：自己PR出力画面の下 -->
+    <div class="ad-slot" aria-label="広告枠">
+      <div class="ad-label">SPONSORED</div>
+      <div class="ad-placeholder" id="adSlotPR" data-ad-slot="pr-bottom">
+        ここにアフィリエイト広告バナーが表示されます（例: 300×250）
+      </div>
+    </div>
+  </section>
+
+  <footer class="appfoot">自己分析コンパス — 結果は自己理解のヒントとしてご活用ください<br>入力内容は外部に送信されません。この端末のブラウザ内でのみ処理されます。</footer>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* =========================================================
+     1. 軸の定義
+  ========================================================= */
+  var AXES = [
+    { key:"axis1", poleA:"I", poleB:"S", labelA:"I 主導", labelB:"S 支援" },
+    { key:"axis2", poleA:"L", poleB:"E", labelA:"L 論理", labelB:"E 共感" },
+    { key:"axis3", poleA:"P", poleB:"A", labelA:"P 計画", labelB:"A 柔軟" },
+    { key:"axis4", poleA:"R", poleB:"Q", labelA:"R 成果", labelB:"Q 探求" }
+  ];
+
+  /* =========================================================
+     2. 16タイプ定義（4文字コードがキー）
+  ========================================================= */
+  // jobs: {title:"職種（業界）", transfer:"low|high", income:"stable|mid|high", pace:"balanced|intense"}
+  //   transfer = 全国転勤の起きやすさ / income = 想定年収レンジの出やすさ / pace = 忙しさの傾向
+  //   ※ これらのタグは「おすすめ職種の並び替え」にのみ使用し、タイプ診断そのものには影響しません
+  var TYPES = {
+    ILPR:{icon:"🚀", name:"戦略リーダー", desc:"自ら主導し、論理的な道筋を描きながら、計画的に高い成果を狙うタイプ。目標達成に向けてチームを力強く牽引します。",
+      strengths:["リーダーシップ","論理的思考力","計画力","目標達成力"],
+      jobs:[
+        {title:"経営企画（事業会社）", transfer:"low", income:"high", pace:"intense"},
+        {title:"戦略コンサルタント（コンサル）", transfer:"low", income:"high", pace:"intense"},
+        {title:"事業開発 / ビズデブ（IT・スタートアップ）", transfer:"low", income:"mid", pace:"intense"},
+        {title:"営業マネージャー（総合商社）", transfer:"high", income:"high", pace:"intense"},
+        {title:"プロジェクトマネージャー（IT/建設）", transfer:"low", income:"mid", pace:"balanced"}
+      ]},
+    ILPQ:{icon:"🏗️", name:"仕組みの構築家", desc:"論理と計画をもとに、仕組みや型をつくって現場を改善するタイプ。地に足のついた変革を得意とします。",
+      strengths:["構造化力","論理的思考力","計画力","改善意識"],
+      jobs:[
+        {title:"ITアーキテクト / システムアナリスト（IT）", transfer:"low", income:"high", pace:"balanced"},
+        {title:"業務改善コンサルタント（コンサル）", transfer:"low", income:"high", pace:"intense"},
+        {title:"経営企画（メーカー）", transfer:"low", income:"mid", pace:"balanced"},
+        {title:"データサイエンティスト（IT/金融）", transfer:"low", income:"high", pace:"balanced"},
+        {title:"ITコンサルタント（SIer・基幹系）", transfer:"low", income:"mid", pace:"balanced"}
+      ]},
+    ILAR:{icon:"⚡", name:"突破口を開く者", desc:"論理的な分析力を武器に、状況に応じて素早く動き、結果を出すタイプ。変化の中でこそ力を発揮します。",
+      strengths:["決断力","分析力","臨機応変な対応力","成果への執着心"],
+      jobs:[
+        {title:"法人営業（総合商社）", transfer:"high", income:"high", pace:"intense"},
+        {title:"新規事業開発（スタートアップ）", transfer:"low", income:"mid", pace:"intense"},
+        {title:"トレーダー / ファンドマネージャー（金融）", transfer:"high", income:"high", pace:"intense"},
+        {title:"不動産売買営業（不動産）", transfer:"high", income:"high", pace:"intense"},
+        {title:"経営コンサルタント（コンサル）", transfer:"low", income:"high", pace:"intense"}
+      ]},
+    ILAQ:{icon:"🧩", name:"課題解決プロ", desc:"物事の本質を見抜き、柔軟に、質の高い解決策を導き出すタイプ。地道な探究心も持ち合わせています。",
+      strengths:["課題発見力","分析力","柔軟な対応力","探究心"],
+      jobs:[
+        {title:"プロダクトマネージャー（IT/Web）", transfer:"low", income:"high", pace:"balanced"},
+        {title:"セキュリティエンジニア（IT）", transfer:"low", income:"high", pace:"balanced"},
+        {title:"リサーチャー / アナリスト（シンクタンク）", transfer:"low", income:"mid", pace:"balanced"},
+        {title:"クオンツアナリスト（金融）", transfer:"high", income:"high", pace:"intense"},
+        {title:"ITコンサルタント（コンサル）", transfer:"low", income:"high", pace:"intense"}
+      ]},
+    IEPR:{icon:"🔥", name:"情熱の牽引役", desc:"人の心を動かしながら、計画的に高い成果を狙うタイプ。情熱と巻き込み力でチームを引っ張ります。",
+      strengths:["巻き込み力","発信力","計画力","目標達成意欲"],
+      jobs:[
+        {title:"営業リーダー（総合商社/メーカー）", transfer:"high", income:"high", pace:"intense"},
+        {title:"マーケティングディレクター（広告/Web）", transfer:"low", income:"mid", pace:"intense"},
+        {title:"採用人事（新卒・中途）（事業会社）", transfer:"low", income:"mid", pace:"balanced"},
+        {title:"広報 / PRパーソン（広報・マスコミ）", transfer:"low", income:"mid", pace:"intense"},
+        {title:"営業企画（メーカー/IT）", transfer:"low", income:"mid", pace:"balanced"}
+      ]},
+    IEPQ:{icon:"🧭", name:"ビジョン導き手", desc:"ビジョンを描き、丁寧に組織や仲間を育てるタイプ。共感力と計画力で人を長期的に導きます。",
+      strengths:["ビジョン構築力","傾聴力","計画力","育成力"],
+      jobs:[
+        {title:"人材育成・研修担当（人事）", transfer:"low", income:"mid", pace:"balanced"},
+        {title:"教育コンサルタント（教育）", transfer:"low", income:"mid", pace:"balanced"},
+        {title:"組織開発コンサルタント（コンサル）", transfer:"low", income:"high", pace:"intense"},
+        {title:"キャリアコンサルタント（人材サービス）", transfer:"low", income:"mid", pace:"balanced"},
+        {title:"HRビジネスパートナー（事業会社）", transfer:"low", income:"mid", pace:"balanced"}
+      ]},
+    IEAR:{icon:"🎪", name:"巻き込み隊長", desc:"場を明るく巻き込みながら、スピーディに結果を出すタイプ。周囲を前向きにするエネルギーの持ち主です。",
+      strengths:["巻き込み力","行動力","対応力","成果への意欲"],
+      jobs:[
+        {title:"企画営業（提案型）（人材/広告）", transfer:"high", income:"mid", pace:"intense"},
+        {title:"イベントプロデューサー（エンタメ/広告）", transfer:"low", income:"mid", pace:"intense"},
+        {title:"店舗マネージャー（小売/飲食）", transfer:"high", income:"mid", pace:"intense"},
+        {title:"新規開拓営業（IT/ベンチャー）", transfer:"high", income:"mid", pace:"intense"},
+        {title:"コミュニティマネージャー（IT/不動産）", transfer:"low", income:"mid", pace:"balanced"}
+      ]},
+    IEAQ:{icon:"🎨", name:"共感クリエイター", desc:"人の思いを汲み取りながら、柔軟にかたちにするタイプ。発想力と共感力を掛け合わせるのが得意です。",
+      strengths:["共感力","発想力","柔軟性","こだわり"],
+      jobs:[
+        {title:"クリエイティブディレクター（制作/広告）", transfer:"low", income:"high", pace:"intense"},
+        {title:"商品企画 / 開発（メーカー/Web）", transfer:"low", income:"mid", pace:"balanced"},
+        {title:"SNSプランナー（広告）", transfer:"low", income:"mid", pace:"balanced"},
+        {title:"コンテンツディレクター（Webメディア）", transfer:"low", income:"mid", pace:"balanced"},
+        {title:"ブランディングディレクター（クリエイティブ）", transfer:"low", income:"high", pace:"intense"}
+      ]},
+    SLPR:{icon:"⚙️", name:"緻密なバックボーン", desc:"裏方として確実な実行を積み重ね、成果を支えるタイプ。論理と計画で組織の土台を作ります。",
+      strengths:["実行力","論理的思考力","計画力","責任感"],
+      jobs:[
+        {title:"経理・財務担当（大手企業）", transfer:"low", income:"mid", pace:"balanced"},
+        {title:"プロジェクト管理 / PMO（IT/コンサル）", transfer:"low", income:"mid", pace:"intense"},
+        {title:"生産管理 / 購買（製造業）", transfer:"low", income:"mid", pace:"balanced"},
+        {title:"オペレーションマネージャー（物流/メーカー）", transfer:"low", income:"mid", pace:"balanced"},
+        {title:"金融法人営業（銀行/証券）", transfer:"high", income:"high", pace:"intense"}
+      ]},
+    SLPQ:{icon:"🛡️", name:"品質の守護神", desc:"ミスやリスクを未然に防ぎ、品質を守るタイプ。丁寧な準備で周囲を安心させます。",
+      strengths:["緻密さ","リスク管理力","計画力","品質意識"],
+      jobs:[
+        {title:"品質保証 / QAエンジニア（IT/メーカー）", transfer:"low", income:"mid", pace:"balanced"},
+        {title:"法務・コンプライアンス（大手企業）", transfer:"low", income:"high", pace:"balanced"},
+        {title:"税理士 / 公認会計士（士業）", transfer:"low", income:"high", pace:"balanced"},
+        {title:"リスクマネジメント担当（コンサル/金融）", transfer:"low", income:"high", pace:"intense"},
+        {title:"データアナリスト（IT）", transfer:"low", income:"mid", pace:"balanced"}
+      ]},
+    SLAR:{icon:"♟️", name:"冷静な参謀", desc:"トラブル発生時も冷静に判断し、裏から成果に貢献するタイプ。分析力と対応力を兼ね備えています。",
+      strengths:["冷静な判断力","分析力","対応力","成果志向"],
+      jobs:[
+        {title:"インフラ・ネットワークエンジニア（IT）", transfer:"low", income:"mid", pace:"balanced"},
+        {title:"フィールドエンジニア（精密機器/医療機器）", transfer:"low", income:"mid", pace:"balanced"},
+        {title:"カスタマーサポート（Web/SaaS）", transfer:"low", income:"stable", pace:"balanced"},
+        {title:"オペレーションズアナリスト（物流/金融）", transfer:"low", income:"mid", pace:"balanced"},
+        {title:"施工管理（建設/不動産）", transfer:"high", income:"mid", pace:"intense"}
+      ]},
+    SLAQ:{icon:"🔍", name:"隠れた分析家", desc:"事実やデータをもとに、静かにチームを助けるタイプ。柔軟性と探究心を併せ持っています。",
+      strengths:["分析力","探究心","柔軟性","縁の下の力持ち力"],
+      jobs:[
+        {title:"リサーチャー / 経済アナリスト（シンクタンク）", transfer:"low", income:"mid", pace:"balanced"},
+        {title:"バックエンドエンジニア（IT）", transfer:"low", income:"high", pace:"balanced"},
+        {title:"研究開発 R&D（メーカー/製薬）", transfer:"low", income:"mid", pace:"balanced"},
+        {title:"経営企画アシスタント（事業会社）", transfer:"low", income:"stable", pace:"balanced"},
+        {title:"テクニカルライター（メディア/IT）", transfer:"low", income:"stable", pace:"balanced"}
+      ]},
+    SEPR:{icon:"🤲", name:"誠実な実行家", desc:"期待に応えるため、最後までやり切るタイプ。共感力と計画力で信頼を積み重ねます。",
+      strengths:["責任感","傾聴力","計画力","達成意欲"],
+      jobs:[
+        {title:"カスタマーサクセスマネージャー（SaaS）", transfer:"low", income:"mid", pace:"intense"},
+        {title:"営業事務・アシスタント（商社/メーカー）", transfer:"low", income:"stable", pace:"balanced"},
+        {title:"人材コーディネーター（人材サービス）", transfer:"low", income:"mid", pace:"intense"},
+        {title:"秘書 / 受付（大手/専門サービス）", transfer:"low", income:"stable", pace:"balanced"},
+        {title:"医療事務 / 福祉職（医療）", transfer:"low", income:"stable", pace:"balanced"}
+      ]},
+    SEPQ:{icon:"📋", name:"寄り添いプランナー", desc:"気配りと入念な準備で、周りを支えるタイプ。相手の立場に立った丁寧な計画づくりが得意です。",
+      strengths:["気配り","傾聴力","計画力","丁寧さ"],
+      jobs:[
+        {title:"人事労務・福利厚生担当（事業会社）", transfer:"low", income:"mid", pace:"balanced"},
+        {title:"ウェディングプランナー（ブライダル）", transfer:"low", income:"stable", pace:"intense"},
+        {title:"スクール・塾運営マネージャー（教育）", transfer:"low", income:"stable", pace:"balanced"},
+        {title:"総務スタッフ（大手企業）", transfer:"low", income:"stable", pace:"balanced"},
+        {title:"図書館司書 / 学芸員（教育・文化）", transfer:"low", income:"stable", pace:"balanced"}
+      ]},
+    SEAR:{icon:"🌉", name:"現場の調整役", desc:"空気を読みながら柔軟に立ち回り、成果を出すタイプ。人と人、状況と状況をつなぐのが得意です。",
+      strengths:["調整力","共感力","対応力","成果への意識"],
+      jobs:[
+        {title:"店舗接客・カウンター営業（旅行/不動産/保険）", transfer:"high", income:"mid", pace:"intense"},
+        {title:"フィールドセールス（関係構築型）（メーカー/商社）", transfer:"high", income:"mid", pace:"intense"},
+        {title:"キャビンアテンダント / ホテルマン（航空/観光）", transfer:"high", income:"mid", pace:"intense"},
+        {title:"販売・接客リーダー（小売）", transfer:"high", income:"stable", pace:"intense"},
+        {title:"営業サポート（IT/メーカー）", transfer:"low", income:"mid", pace:"balanced"}
+      ]},
+    SEAQ:{icon:"🕊️", name:"気配りのプロ", desc:"相手の小さな変化に気づき、質の高いサポートをするタイプ。柔軟さと丁寧さを両立します。",
+      strengths:["気配り","共感力","柔軟性","ホスピタリティ"],
+      jobs:[
+        {title:"理学療法士 / 作業療法士（医療）", transfer:"low", income:"mid", pace:"balanced"},
+        {title:"ネイリスト / 美容師（美容）", transfer:"low", income:"stable", pace:"intense"},
+        {title:"インテリアコーディネーター（不動産/家具）", transfer:"low", income:"mid", pace:"balanced"},
+        {title:"カウンセラー / 臨床心理士（医療・福祉）", transfer:"low", income:"stable", pace:"balanced"},
+        {title:"フラワーデザイナー / ガーデナー（サービス）", transfer:"low", income:"stable", pace:"balanced"}
+      ]}
+  };
+
+  /* =========================================================
+     3. 質問データ（各質問は1つの軸に対応、選択肢は2つ）
+        axis: axis1〜axis4 / pole: "A" or "B"（AXESのpoleA/poleBに対応）
+  ========================================================= */
+  var QUESTIONS = [
+    // ---- 軸1：エネルギーの向き I(A) / S(B)　13問 ----
+    {axis:"axis1", c:"エネルギーの向き", q:"グループワークで自然と自分がとる行動は？", o:[["自分から声をかけて動き出す","A"],["メンバーの様子を見て必要なサポートをする","B"]]},
+    {axis:"axis1", c:"エネルギーの向き", q:"新しい企画が立ち上がったら？", o:[["真っ先に手を挙げて主導する","A"],["進行役を支える形で関わる","B"]]},
+    {axis:"axis1", c:"エネルギーの向き", q:"困っている人を見つけたら？", o:[["率先して解決策を提案する","A"],["相手の話をじっくり聞いてから動く","B"]]},
+    {axis:"axis1", c:"エネルギーの向き", q:"チームの雰囲気が停滞していたら？", o:[["自分から場を動かす","A"],["一人ひとりの状況を確認して調整する","B"]]},
+    {axis:"axis1", c:"エネルギーの向き", q:"目標に向かうとき、あなたは？", o:[["自分が先頭に立って引っ張りたい","A"],["誰かを後ろから支えたい","B"]]},
+    {axis:"axis1", c:"エネルギーの向き", q:"意見を求められたら？", o:[["自分の考えをはっきり提案する","A"],["みんなの意見を引き出してから伝える","B"]]},
+    {axis:"axis1", c:"エネルギーの向き", q:"新しい環境に入ったら？", o:[["自分から周りに働きかける","A"],["周りのペースに合わせて馴染んでいく","B"]]},
+    {axis:"axis1", c:"エネルギーの向き", q:"リーダー役を頼まれたら？", o:[["進んで引き受ける","A"],["サポート役に回りたいと思う","B"]]},
+    {axis:"axis1", c:"エネルギーの向き", q:"問題が起きたとき最初にすることは？", o:[["自分から動いて解決に向かう","A"],["関係者の状況を整理して支える","B"]]},
+    {axis:"axis1", c:"エネルギーの向き", q:"あなたが評価されたいのは？", o:[["周りを動かした実行力","A"],["周りを支えた貢献度","B"]]},
+    {axis:"axis1", c:"エネルギーの向き", q:"サークルやバイト先での役割は？", o:[["企画や旗振り役","A"],["縁の下の力持ち役","B"]]},
+    {axis:"axis1", c:"エネルギーの向き", q:"会議で発言するタイミングは？", o:[["積極的に最初の方で発言する","A"],["周りの意見を聞いてから発言する","B"]]},
+    {axis:"axis1", c:"エネルギーの向き", q:"目立つ場面と支える場面、心地よいのは？", o:[["目立つ場面で力を発揮する","A"],["誰かを支える場面で力を発揮する","B"]]},
+
+    // ---- 軸2：考え方 L(A) / E(B)　13問 ----
+    {axis:"axis2", c:"考え方", q:"判断に迷ったとき重視するのは？", o:[["データや根拠","A"],["自分や相手の気持ち","B"]]},
+    {axis:"axis2", c:"考え方", q:"友人の相談に乗るとき？", o:[["原因を整理して解決策を提示する","A"],["気持ちに共感してそばにいる","B"]]},
+    {axis:"axis2", c:"考え方", q:"説明するときに大事にするのは？", o:[["筋道の通った論理性","A"],["相手が納得できる伝え方や温度感","B"]]},
+    {axis:"axis2", c:"考え方", q:"物事を考えるとき自然とするのは？", o:[["メリット・デメリットを比較する","A"],["関わる人の気持ちを想像する","B"]]},
+    {axis:"axis2", c:"考え方", q:"チームで意見が対立したら？", o:[["客観的な根拠で判断する","A"],["それぞれの想いを尊重して調整する","B"]]},
+    {axis:"axis2", c:"考え方", q:"「正しさ」と「思いやり」どちらを優先しがち？", o:[["正しさ・合理性","A"],["思いやり・関係性","B"]]},
+    {axis:"axis2", c:"考え方", q:"レポートや発表で意識するのは？", o:[["論理構成のわかりやすさ","A"],["聞き手の共感を得られるか","B"]]},
+    {axis:"axis2", c:"考え方", q:"意思決定の基準に近いのは？", o:[["効率や合理性","A"],["人間関係や感情面","B"]]},
+    {axis:"axis2", c:"考え方", q:"議論が白熱したとき？", o:[["冷静に事実を整理する","A"],["場の空気や感情に気を配る","B"]]},
+    {axis:"axis2", c:"考え方", q:"物事を評価するとき？", o:[["数字や結果で判断する","A"],["プロセスでの気持ちや努力を大切にする","B"]]},
+    {axis:"axis2", c:"考え方", q:"人にアドバイスするとき？", o:[["客観的な視点で指摘する","A"],["相手の気持ちに寄り添って伝える","B"]]},
+    {axis:"axis2", c:"考え方", q:"トラブル対応で優先するのは？", o:[["原因究明と再発防止","A"],["関係者の気持ちのケア","B"]]},
+    {axis:"axis2", c:"考え方", q:"自分の得意なことに近いのは？", o:[["筋道を立てて考えること","A"],["人の気持ちを汲み取ること","B"]]},
+
+    // ---- 軸3：仕事の進め方 P(A) / A(B)　13問 ----
+    {axis:"axis3", c:"仕事の進め方", q:"旅行や予定を立てるとき？", o:[["事前にしっかり計画を立てる","A"],["大まかに決めて現地で臨機応変に","B"]]},
+    {axis:"axis3", c:"仕事の進め方", q:"仕事の進め方で得意なのは？", o:[["スケジュール通り着実に進めること","A"],["状況に応じて柔軟に対応すること","B"]]},
+    {axis:"axis3", c:"仕事の進め方", q:"急な予定変更があったら？", o:[["少し戸惑いつつ計画を立て直す","A"],["すぐに切り替えて対応する","B"]]},
+    {axis:"axis3", c:"仕事の進め方", q:"課題に取り組むとき最初にすることは？", o:[["全体のスケジュールを組む","A"],["とりあえず動きながら調整する","B"]]},
+    {axis:"axis3", c:"仕事の進め方", q:"得意な状況はどちら？", o:[["準備をしっかりしてから臨む場面","A"],["予想外のことが起きる場面","B"]]},
+    {axis:"axis3", c:"仕事の進め方", q:"チームでの役割に近いのは？", o:[["計画を管理する役","A"],["突発的な問題に対応する役","B"]]},
+    {axis:"axis3", c:"仕事の進め方", q:"新しいタスクを渡されたら？", o:[["手順を整理してから着手する","A"],["とりあえず手を動かしながら考える","B"]]},
+    {axis:"axis3", c:"仕事の進め方", q:"あなたの強みに近いのは？", o:[["先を見通した準備力","A"],["その場に応じた対応力","B"]]},
+    {axis:"axis3", c:"仕事の進め方", q:"予定通りに進まないとき？", o:[["少しストレスを感じる","A"],["むしろやりがいを感じる","B"]]},
+    {axis:"axis3", c:"仕事の進め方", q:"大事な発表前の過ごし方は？", o:[["入念にリハーサルして臨む","A"],["大枠だけ決めて本番の流れに任せる","B"]]},
+    {axis:"axis3", c:"仕事の進め方", q:"プロジェクトで安心できるのは？", o:[["計画表やマニュアルがある状態","A"],["状況に応じて動ける裁量がある状態","B"]]},
+    {axis:"axis3", c:"仕事の進め方", q:"突発的なトラブルが起きたら？", o:[["落ち着いて計画を立て直す","A"],["即座に動いて対応する","B"]]},
+    {axis:"axis3", c:"仕事の進め方", q:"理想の仕事の進め方は？", o:[["段取りを決めて着実に進める","A"],["状況を見ながら柔軟に進める","B"]]},
+
+    // ---- 軸4：目標へのアプローチ R(A) / Q(B)　11問 ----
+    {axis:"axis4", c:"目標へのアプローチ", q:"頑張る原動力に近いのは？", o:[["数字や成果を出すこと","A"],["質の高いものを追求すること","B"]]},
+    {axis:"axis4", c:"目標へのアプローチ", q:"達成感を感じるのは？", o:[["目標を数字で達成できた時","A"],["納得のいくクオリティに仕上がった時","B"]]},
+    {axis:"axis4", c:"目標へのアプローチ", q:"仕事を選ぶ基準として近いのは？", o:[["成果が正当に評価される環境","A"],["じっくり学び深められる環境","B"]]},
+    {axis:"axis4", c:"目標へのアプローチ", q:"目標を立てるとき？", o:[["高い数値目標を設定したい","A"],["プロセスや学びを重視したい","B"]]},
+    {axis:"axis4", c:"目標へのアプローチ", q:"評価されたいポイントは？", o:[["出した結果や実績","A"],["こだわり抜いた過程やクオリティ","B"]]},
+    {axis:"axis4", c:"目標へのアプローチ", q:"モチベーションが上がるのは？", o:[["ランキングや競争がある時","A"],["自分の成長を実感できる時","B"]]},
+    {axis:"axis4", c:"目標へのアプローチ", q:"仕事のやりがいに近いのは？", o:[["目に見える成果を出すこと","A"],["プロセスを楽しみながら極めること","B"]]},
+    {axis:"axis4", c:"目標へのアプローチ", q:"時間をかけてでも大切にしたいのは？", o:[["期限内に結果を出すこと","A"],["納得いくまで質を高めること","B"]]},
+    {axis:"axis4", c:"目標へのアプローチ", q:"憧れる働き方は？", o:[["成果を出して評価される働き方","A"],["専門性や学びを深められる働き方","B"]]},
+    {axis:"axis4", c:"目標へのアプローチ", q:"プレッシャーを感じるのは？", o:[["結果が出せないかもしれない時","A"],["質が伴っていないと感じる時","B"]]},
+    {axis:"axis4", c:"目標へのアプローチ", q:"最後に、あなたが仕事で目指したいのは？", o:[["誰もが認める結果を出すこと","A"],["誰にも真似できない質を追求すること","B"]]}
+  ];
+
+  /* =========================================================
+     4. 自己PR文テンプレート（I/S × L/E の4トーン × 2バリエーション）
+  ========================================================= */
+  var TONE_TEMPLATES = {
+    IL: [
+      "私の強みは{strength}です。{situation}という状況の中で、{task}という課題に直面しました。そこで私は、状況を分析したうえで自ら主導し、{action}に取り組みました。その結果、{result}という成果につながりました。この経験で培った{strength}を活かし、{job}としても論理的に道を切り拓きながら成果を出していきたいと考えています。",
+      "私は物事を筋道立てて考え、自ら動くことを得意としています。{situation}の場面で{task}という課題があった際、原因を整理したうえで率先して{action}に取り組みました。結果として{result}を実現できました。この{strength}を、{job}としてチームを牽引する力として発揮していきたいです。"
+    ],
+    IE: [
+      "私の強みは{strength}です。{situation}という状況の中で、{task}という課題に直面しました。そこで私は、周囲の気持ちを大切にしながら自ら先頭に立ち、{action}に取り組みました。その結果、{result}という成果につながりました。この経験で培った{strength}を活かし、{job}としても人を巻き込みながら成果を出していきたいと考えています。",
+      "私は人の気持ちを大切にしながら、自ら動くことを得意としています。{situation}の場面で{task}という課題があった際、周囲を巻き込みながら{action}に取り組みました。結果として{result}を実現できました。この{strength}を、{job}として人を動かす力として発揮していきたいです。"
+    ],
+    SL: [
+      "私の強みは{strength}です。{situation}という状況の中で、{task}という課題がありました。私は状況を冷静に分析し、周囲を支える形で{action}に取り組みました。その結果、{result}という成果を得ることができました。この経験で培った{strength}を活かし、{job}としても論理的な視点でチームを支えていきたいと考えています。",
+      "私は物事を筋道立てて考えながら、周囲を支えることを得意としています。{situation}の場面で{task}という課題に対し、事実を整理しながら{action}に取り組みました。結果として{result}を実現できました。この{strength}を、{job}として裏方から支える力として発揮していきたいです。"
+    ],
+    SE: [
+      "私の強みは{strength}です。{situation}という状況の中で、{task}という課題がありました。私は相手の気持ちに寄り添いながら、{action}に取り組みました。その結果、{result}という成果を得ることができました。この経験で培った{strength}を活かし、{job}としても人に寄り添いながら貢献していきたいと考えています。",
+      "私は相手の気持ちを大切にしながら、支えることを得意としています。{situation}の場面で{task}という課題に対し、丁寧に話を聞きながら{action}に取り組みました。結果として{result}を実現できました。この{strength}を、{job}として信頼関係を築く力として発揮していきたいです。"
+    ]
+  };
+
+  /* =========================================================
+     5. 状態管理
+  ========================================================= */
+  var state = {
+    currentIndex: 0,
+    answers: [], // {axis, pole}
+    axisCounts: {}, // axis -> {A:n,B:n}
+    resultCode: null,
+    prefs: { transfer: null, income: null, pace: null } // タイプ診断には影響しない。おすすめ職種の並び替え専用
+  };
+
+  var els = {
+    header: document.getElementById("appHeader"),
+    progressFill: document.getElementById("progressFill"),
+    progressLabel: document.getElementById("progressLabel"),
+    compassNeedle: document.getElementById("compassNeedle"),
+    qCategory: document.getElementById("qCategory"),
+    qText: document.getElementById("qText"),
+    choiceList: document.getElementById("choiceList"),
+    backBtn: document.getElementById("backBtn"),
+    toast: document.getElementById("toast")
+  };
+
+  var screens = {};
+  document.querySelectorAll(".screen").forEach(function(s){ screens[s.id] = s; });
+
+  function showScreen(id){
+    Object.keys(screens).forEach(function(k){ screens[k].classList.remove("is-active"); });
+    screens[id].classList.add("is-active");
+    els.header.classList.toggle("is-visible", id === "screen-quiz");
+    window.scrollTo({top:0, behavior:"auto"});
+  }
+
+  /* =========================================================
+     6. クイズ画面
+  ========================================================= */
+  function startQuiz(){
+    state.currentIndex = 0;
+    state.answers = [];
+    showScreen("screen-quiz");
+    renderQuestion();
+  }
+
+  function renderQuestion(){
+    var idx = state.currentIndex;
+    var total = QUESTIONS.length;
+    var item = QUESTIONS[idx];
+
+    els.qCategory.textContent = item.c + " ・ Q" + (idx+1);
+    els.qText.textContent = item.q;
+    els.choiceList.innerHTML = "";
+
+    item.o.forEach(function(opt){
+      var btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.type = "button";
+      btn.innerHTML = '<span class="choice-mark">●</span><span>' + opt[0] + '</span>';
+      btn.addEventListener("click", function(){ selectAnswer(item.axis, opt[1]); });
+      els.choiceList.appendChild(btn);
+    });
+
+    els.backBtn.style.visibility = idx === 0 ? "hidden" : "visible";
+
+    updateProgress(idx, total);
+  }
+
+  function updateProgress(answeredCount, total){
+    var pct = Math.round((answeredCount/total)*100);
+    els.progressFill.style.width = pct + "%";
+    els.progressLabel.textContent = answeredCount + " / " + total;
+    els.compassNeedle.style.transform = "rotate(" + (pct*3.6) + "deg)";
+  }
+
+  function selectAnswer(axis, pole){
+    state.answers[state.currentIndex] = {axis:axis, pole:pole};
+    if(state.currentIndex < QUESTIONS.length - 1){
+      state.currentIndex++;
+      renderQuestion();
+    } else {
+      updateProgress(QUESTIONS.length, QUESTIONS.length);
+      setTimeout(function(){
+        computeAxisResult();
+        showScreen("screen-preferences");
+      }, 300);
+    }
+  }
+
+  els.backBtn.addEventListener("click", function(){
+    if(state.currentIndex > 0){
+      state.currentIndex--;
+      renderQuestion();
+    }
+  });
+
+  /* =========================================================
+     6.5 働き方の希望（タイプ診断には影響しない・おすすめ職種の並び替え専用）
+  ========================================================= */
+  document.querySelectorAll(".pref-btn").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var group = btn.closest(".pref-options");
+      var key = group.getAttribute("data-pref");
+      state.prefs[key] = btn.getAttribute("data-value");
+      group.querySelectorAll(".pref-btn").forEach(function(b){ b.classList.remove("is-selected"); });
+      btn.classList.add("is-selected");
+    });
+  });
+
+  document.getElementById("toResultBtn").addEventListener("click", function(){
+    if(!state.prefs.transfer || !state.prefs.income || !state.prefs.pace){
+      showToast("3つの質問すべてに回答してください");
+      return;
+    }
+    renderResult();
+    showScreen("screen-result");
+  });
+
+  /* =========================================================
+     7. 結果計算・表示
+  ========================================================= */
+  function computeAxisResult(){
+    var counts = {};
+    AXES.forEach(function(ax){ counts[ax.key] = {A:0,B:0}; });
+    state.answers.forEach(function(ans){
+      if(ans) counts[ans.axis][ans.pole]++;
+    });
+    state.axisCounts = counts;
+
+    var code = "";
+    AXES.forEach(function(ax){
+      var c = counts[ax.key];
+      code += (c.A >= c.B) ? ax.poleA : ax.poleB;
+    });
+    state.resultCode = code;
+  }
+
+  // おすすめ職種を希望条件（転勤・年収・働き方）でスコアリングして並び替える
+  // ※ スコアは職種の表示順にのみ影響し、タイプ判定（resultCode）には一切影響しない
+  function jobScore(job, prefs){
+    var score = 0;
+    if(prefs.transfer === "avoid"){ score += (job.transfer === "low") ? 2 : -2; }
+    else if(prefs.transfer === "ok"){ score += (job.transfer === "high") ? 2 : 0; }
+
+    if(prefs.income === "high"){ score += (job.income === "high") ? 2 : (job.income === "mid" ? 0 : -2); }
+    else if(prefs.income === "mid"){ score += (job.income === "mid") ? 2 : (job.income === "high" ? 1 : 0); }
+    else if(prefs.income === "stable"){ score += (job.income === "stable") ? 2 : (job.income === "mid" ? 0 : -1); }
+
+    if(prefs.pace === "intense"){ score += (job.pace === "intense") ? 2 : 0; }
+    else if(prefs.pace === "balanced"){ score += (job.pace === "balanced") ? 2 : -1; }
+
+    return score;
+  }
+
+  function sortJobsByPrefs(jobs, prefs){
+    return jobs
+      .map(function(job, idx){ return { job: job, idx: idx, score: jobScore(job, prefs) }; })
+      .sort(function(a, b){ return (b.score - a.score) || (a.idx - b.idx); })
+      .map(function(x){ return x.job; });
+  }
+
+  function matchTags(job, prefs){
+    var tags = [];
+    if(prefs.transfer === "avoid" && job.transfer === "low"){ tags.push("転勤少なめ"); }
+    if(prefs.transfer === "ok" && job.transfer === "high"){ tags.push("全国型キャリア"); }
+    if(prefs.income === "high" && job.income === "high"){ tags.push("高収入が狙える"); }
+    if(prefs.pace === "balanced" && job.pace === "balanced"){ tags.push("ワークライフバランス◎"); }
+    if(prefs.pace === "intense" && job.pace === "intense"){ tags.push("バリバリ働ける"); }
+    return tags;
+  }
+
+  function renderResult(){
+    var code = state.resultCode;
+    var type = TYPES[code];
+
+    document.getElementById("resultIcon").textContent = type.icon;
+    document.getElementById("resultCode").textContent = code;
+    document.getElementById("resultName").textContent = type.name;
+    document.getElementById("resultDesc").textContent = type.desc;
+
+    // 4軸スライダー表示
+    var barsWrap = document.getElementById("axisBars");
+    barsWrap.innerHTML = "";
+    AXES.forEach(function(ax){
+      var c = state.axisCounts[ax.key];
+      var total = c.A + c.B;
+      var pctA = total ? Math.round((c.A/total)*100) : 50;
+      var winnerA = c.A >= c.B;
+
+      var block = document.createElement("div");
+      block.className = "axis-block";
+      block.innerHTML =
+        '<div class="axis-heading">' +
+          '<span class="axis-pole' + (winnerA ? ' is-winner' : '') + '">' + ax.labelA + '</span>' +
+          '<span class="axis-pole' + (!winnerA ? ' is-winner' : '') + '">' + ax.labelB + '</span>' +
+        '</div>' +
+        '<div class="axis-track"><div class="axis-marker" style="left:' + pctA + '%;"></div></div>' +
+        '<div class="axis-pct"><span>' + pctA + '%</span><span>' + (100-pctA) + '%</span></div>';
+      barsWrap.appendChild(block);
+    });
+
+    // 強みタグ
+    var tagWrap = document.getElementById("strengthTags");
+    tagWrap.innerHTML = "";
+    type.strengths.forEach(function(s){
+      var tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = s;
+      tagWrap.appendChild(tag);
+    });
+
+    // おすすめ職種（希望条件で並び替え）
+    var sortedJobs = sortJobsByPrefs(type.jobs, state.prefs);
+    var jobWrap = document.getElementById("jobList");
+    jobWrap.innerHTML = "";
+    sortedJobs.forEach(function(j, i){
+      var tags = matchTags(j, state.prefs);
+      var tagsHtml = tags.length
+        ? '<div class="job-match-tags">' + tags.map(function(t){ return '<span class="job-match-tag">' + t + '</span>'; }).join("") + '</div>'
+        : "";
+      var card = document.createElement("div");
+      card.className = "job-card";
+      card.innerHTML =
+        '<div class="job-card-head"><span class="job-idx">' + (i+1) + '</span><span>' + j.title + '</span></div>' +
+        tagsHtml;
+      jobWrap.appendChild(card);
+    });
+    var jobNote = document.getElementById("jobNote");
+    if(jobNote){ jobNote.textContent = "※ 全国転勤・年収・働き方の希望をもとに並び替えています（タイプ判定には影響しません）"; }
+
+    // ワークシートの初期値をセット
+    document.getElementById("inputStrength").value = type.strengths[0];
+    document.getElementById("inputJob").value = sortedJobs[0].title;
+    updateCharMeter();
+  }
+
+  /* =========================================================
+     8. 自己PR生成
+  ========================================================= */
+  var lastTemplateIndex = 0;
+
+  function getToneKey(){
+    var code = state.resultCode || "ILPR";
+    return code.charAt(0) + code.charAt(1); // 例: "IL","SE" など
+  }
+
+  var PR_TARGET_MIN = 370;
+  var PR_TARGET_MAX = 400;
+
+  function buildPRText(tplIndex){
+    var type = TYPES[state.resultCode];
+    var strength = document.getElementById("inputStrength").value.trim() || (type ? type.strengths[0] : "");
+    var job = document.getElementById("inputJob").value.trim() || (type ? type.jobs[0].title : "");
+    var s = document.getElementById("inputS").value.trim();
+    var t = document.getElementById("inputT").value.trim();
+    var a = document.getElementById("inputA").value.trim();
+    var r = document.getElementById("inputR").value.trim();
+
+    var toneKey = getToneKey();
+    var templates = TONE_TEMPLATES[toneKey] || TONE_TEMPLATES.IL;
+    var text = templates[tplIndex]
+      .replace(/{strength}/g, strength)
+      .replace(/{situation}/g, s)
+      .replace(/{task}/g, t)
+      .replace(/{action}/g, a)
+      .replace(/{result}/g, r)
+      .replace(/{job}/g, job);
+    return text;
+  }
+
+  function updateCharMeter(){
+    var meter = document.getElementById("charMeter");
+    if(!meter) return;
+    var len = buildPRText(0).length;
+    var ok = len >= PR_TARGET_MIN && len <= PR_TARGET_MAX;
+    meter.textContent = "現在の想定文字数：約" + len + "字（目標 " + PR_TARGET_MIN + "〜" + PR_TARGET_MAX + "字）";
+    meter.classList.toggle("is-ok", ok);
+    meter.classList.toggle("is-warn", !ok);
+  }
+
+  ["inputStrength","inputJob","inputS","inputT","inputA","inputR"].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el){ el.addEventListener("input", updateCharMeter); }
+  });
+
+  function generatePR(useAltTemplate){
+    var s = document.getElementById("inputS").value.trim();
+    var t = document.getElementById("inputT").value.trim();
+    var a = document.getElementById("inputA").value.trim();
+    var r = document.getElementById("inputR").value.trim();
+
+    if(!s || !t || !a || !r){
+      showToast("S・T・A・R すべての項目を入力してください");
+      return false;
+    }
+
+    var templates = TONE_TEMPLATES[getToneKey()] || TONE_TEMPLATES.IL;
+    var tplIndex = useAltTemplate ? (lastTemplateIndex + 1) % templates.length : 0;
+    lastTemplateIndex = tplIndex;
+
+    var text = buildPRText(tplIndex);
+    var len = text.length;
+    var ok = len >= PR_TARGET_MIN && len <= PR_TARGET_MAX;
+
+    document.getElementById("prOutputText").textContent = text;
+    var countEl = document.getElementById("prCharCount");
+    countEl.textContent = len + "文字（目標 " + PR_TARGET_MIN + "〜" + PR_TARGET_MAX + "字）";
+    countEl.classList.toggle("is-ok", ok);
+    countEl.classList.toggle("is-warn", !ok);
+    document.getElementById("copyState").textContent = "";
+
+    if(!ok){
+      showToast("目標文字数から外れています。S・T・A・Rの分量を調整してみましょう");
+    }
+    return true;
+  }
+
+  /* =========================================================
+     9. トースト通知
+  ========================================================= */
+  var toastTimer = null;
+  function showToast(msg){
+    els.toast.textContent = msg;
+    els.toast.classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ els.toast.classList.remove("is-visible"); }, 2200);
+  }
+
+  /* =========================================================
+     10. イベント登録
+  ========================================================= */
+  document.getElementById("startBtn").addEventListener("click", startQuiz);
+
+  document.getElementById("toWorksheetBtn").addEventListener("click", function(){
+    showScreen("screen-worksheet");
+  });
+
+  document.getElementById("retakeBtn").addEventListener("click", startQuiz);
+
+  document.getElementById("shareXBtn").addEventListener("click", function(){
+    var type = TYPES[state.resultCode];
+    if(!type) return;
+    var text = "私の自己分析タイプは「" + state.resultCode + " " + type.name + "」でした！\n50問でわかる16タイプ診断 #自己分析 #就活";
+    var url = window.location.href;
+    var shareUrl = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(url);
+    window.open(shareUrl, "_blank", "noopener,noreferrer");
+  });
+
+  document.getElementById("backToResultBtn").addEventListener("click", function(){
+    showScreen("screen-result");
+  });
+
+  document.getElementById("generateBtn").addEventListener("click", function(){
+    if(generatePR(false)){
+      showScreen("screen-pr");
+    }
+  });
+
+  document.getElementById("regenerateBtn").addEventListener("click", function(){
+    generatePR(true);
+  });
+
+  document.getElementById("backToWorksheetBtn").addEventListener("click", function(){
+    showScreen("screen-worksheet");
+  });
+
+  document.getElementById("copyBtn").addEventListener("click", function(){
+    var text = document.getElementById("prOutputText").textContent;
+    if(!text){ return; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        showToast("コピーしました");
+      }).catch(function(){
+        fallbackCopy(text);
+      });
+    } else {
+      fallbackCopy(text);
+    }
+  });
+
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); showToast("コピーしました"); }
+    catch(e){ showToast("コピーできませんでした"); }
+    document.body.removeChild(ta);
+  }
+
+})();
+</script>
+</body>
+</html>
